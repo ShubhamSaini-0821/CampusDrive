@@ -29,6 +29,8 @@ export const isQuotaError = (err) => {
 export const registerUser = (email, password) =>
   http.post('/api/register', { email, password }).then((r) => r.data);
 
+export const loginUser = (email, password) =>
+  http.post('/api/login', { email, password }).then((r) => r.data);
 // ---- Tenants ----
 export const createTenant = (name, user_id) =>
   http.post('/api/tenants', { name, user_id }).then((r) => r.data);

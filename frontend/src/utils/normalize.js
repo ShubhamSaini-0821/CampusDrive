@@ -19,8 +19,12 @@ export function toList(data, keys = ['files', 'versions', 'logs', 'activity', 'a
 }
 
 export function extractUser(data) {
-  const u = data?.user || data?.data?.user || data?.data || data;
-  return { id: pick(u, ['id', 'user_id']) ?? pick(data, ['user_id', 'id']), email: pick(u, ['email']) };
+  const user = data?.user || data?.data?.user;
+
+  return {
+    id: user?.id || user?.user_id || null,
+    email: user?.email || null,
+  };
 }
 
 export function extractTenant(data) {
