@@ -27,8 +27,9 @@ app.get("/", (req, res) => {
 app.get("/health", (req, res) => {
     res.status(200).json({
         status: "healthy",
-        project: "CampusDrive",
-        problem: 3
+        roll_no: "2500320101142",
+        problem: "Problem 3: CampusDrive",
+        commit: process.env.RENDER_GIT_COMMIT || "unknown"
     });
 });
 
