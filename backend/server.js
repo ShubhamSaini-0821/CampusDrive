@@ -497,12 +497,18 @@ app.get("/api/tenants/:id", async (req, res) => {
             .eq("user_id", user_id)
             .single();
 
-        if (memberError || !membership) {
-            return res.status(403).json({
-                success: false,
-                message: "You are not a member of this tenant"
-            });
+       if (memberError || !membership) {
+    return res.status(403).json({
+        success: false,
+        message: "Membership check failed",
+        debug: {
+            tenant_id,
+            user_id,
+            error: memberError?.message || null,
+            code: memberError?.code || null
         }
+    });
+}
 
         const { data: tenant, error } = await supabase
             .from("tenants")
