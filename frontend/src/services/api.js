@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '');
+export const API_URL = 'https://campusdrive-backend-qhbo.onrender.com';
 
 const http = axios.create({ baseURL: API_URL, timeout: 30000 });
 
@@ -36,7 +36,7 @@ export const getTenant = (tenantId, userId) =>
   http.get(`/api/tenants/${tenantId}`, {
     params: { user_id: userId }
   }).then((r) => r.data);
-  
+
 export const createTenant = (name, user_id) =>
   http.post('/api/tenants', { name, user_id }).then((r) => r.data);
 
