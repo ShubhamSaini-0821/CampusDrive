@@ -88,6 +88,37 @@ app.post("/api/register", async (req, res) => {
     });
 });
 
+
+// LOGIN API
+app.post("/api/login", async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({
+            success: false,
+            message: "Email and password are required"
+        });
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        return res.status(401).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "Login successful",
+        user: data.user,
+        session: data.session
+    });
+});
 // Create tenant and assign owner
 app.post("/api/tenants", async (req, res) => {
     const { name, user_id } = req.body;
