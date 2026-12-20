@@ -2,7 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
-const supabase = require("./supabase");
+const { supabase, authSupabase } = require("./supabase");
 const multer = require("multer");
 
 const upload = multer({
@@ -69,10 +69,10 @@ app.post("/api/register", async (req, res) => {
         });
     }
 
-    const { data, error } = await supabase.auth.signUp({
-        email,
-        password
-    });
+    const { data, error } = await authSupabase.auth.signUp({
+    email,
+    password
+});
 
     if (error) {
         return res.status(400).json({
@@ -100,11 +100,10 @@ app.post("/api/login", async (req, res) => {
         });
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-    });
-
+   const { data, error } = await authSupabase.auth.signInWithPassword({
+    email,
+    password
+});
     if (error) {
         return res.status(401).json({
             success: false,
