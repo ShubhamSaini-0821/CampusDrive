@@ -32,6 +32,11 @@ export const registerUser = (email, password) =>
 export const loginUser = (email, password) =>
   http.post('/api/login', { email, password }).then((r) => r.data);
 // ---- Tenants ----
+export const getTenant = (tenantId, userId) =>
+  http.get(`/api/tenants/${tenantId}`, {
+    params: { user_id: userId }
+  }).then((r) => r.data);
+  
 export const createTenant = (name, user_id) =>
   http.post('/api/tenants', { name, user_id }).then((r) => r.data);
 

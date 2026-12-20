@@ -478,7 +478,55 @@ app.get("/api/files", async (req, res) => {
     }
 });
 
+app.get("/api/tenants/:id", async (req, res) => {
+    try {
+        const tenant_id = req.params.id;
+        const user_id = req.query.user_id;
 
+        if (!user_id) {
+            return res.status(400).json({
+                success: false,
+                message: "User ID is required"
+            });
+        }
+
+        const { data: membership, error: memberError } = await supabase
+            .from("memberships")
+            .select("role")
+            .eq("tenant_id", tenant_id)
+            .eq("user_id", user_id)
+            .single();
+
+        if (memberError || !membership) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not a member of this tenant"
+            });
+        }
+
+        const { data: tenant, error } = await supabase
+            .from("tenants")
+            .select("id, name, invite_code")
+            .eq("id", tenant_id)
+            .single();
+
+        if (error) throw error;
+
+        res.json({
+            success: true,
+            tenant: {
+                ...tenant,
+                role: membership.role
+            }
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
 
 // Get tenant storage usage
 app.get("/api/tenants/:id/usage", async (req, res) => {
