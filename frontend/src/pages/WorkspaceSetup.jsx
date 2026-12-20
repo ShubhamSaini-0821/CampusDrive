@@ -6,7 +6,7 @@ import Button from '../components/Button.jsx';
 import CopyButton from '../components/CopyButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { createTenant, getErrorMessage, joinTenant } from '../services/api.js';
+import { createTenant, getErrorMessage, joinTenant, getTenant } from '../services/api.js';
 import { extractTenant } from '../utils/normalize.js';
 
 export default function WorkspaceSetup() {
@@ -20,7 +20,7 @@ export default function WorkspaceSetup() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState(null);
-
+const [tenantId, setTenantId] = useState('');
   const create = async (e) => {
     e.preventDefault();
     setError('');
@@ -57,7 +57,39 @@ export default function WorkspaceSetup() {
       setLoading(false);
     }
   };
+const reconnect = async (e) => {
+  e.preventDefault();
+  setError('');
 
+  if (!tenantId.trim()) {
+    return setError('Enter your existing workspace ID.');
+  }
+
+  setLoading(true);
+
+  try {
+    const data = await getTenant(tenantId.trim(), user.id);
+    const t = extractTenant(data);
+
+    if (!t.id) {
+      return setError('Workspace not found or ID is missing.');
+    }
+
+    setTenant({
+      id: t.id,
+      name: t.name || 'My workspace',
+      invite_code: t.invite_code
+    });
+
+    toast.success('Existing workspace reconnected.');
+    navigate('/app');
+
+  } catch (err) {
+    setError(getErrorMessage(err, 'Could not reconnect workspace'));
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
       <Logo />
@@ -84,26 +116,31 @@ export default function WorkspaceSetup() {
             <h1 className="text-xl font-extrabold text-navy-900">Set up your workspace</h1>
             <p className="mt-1 text-sm text-slate-600">Create a space for your club or department, or join one you've been invited to.</p>
 
-            <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm font-semibold">
-              {[['create', 'Create workspace', Building2], ['join', 'Join workspace', KeyRound]].map(([k, l, Icon]) => (
+            <div className="mt-6 grid grid-cols-3 rounded-lg bg-slate-100 p-1 text-sm font-semibold">
+              {[['create', 'Create', Building2], ['join', 'Join', KeyRound], ['reconnect', 'Reconnect', Building2]].map(([k, l, Icon]) => (
                 <button key={k} type="button" onClick={() => { setTab(k); setError(''); }} className={`flex items-center justify-center gap-2 rounded-md py-2 transition ${tab === k ? 'bg-white text-navy-900 shadow-sm' : 'text-slate-500 hover:text-navy-800'}`}>
                   <Icon className="h-4 w-4" />{l}
                 </button>
               ))}
             </div>
 
-            <form onSubmit={tab === 'create' ? create : join} className="mt-5 space-y-4" noValidate>
-              {tab === 'create' ? (
-                <div>
-                  <label htmlFor="ws-name" className="label">Workspace name</label>
-                  <input id="ws-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Robotics Club" />
-                </div>
-              ) : (
-                <div>
-                  <label htmlFor="ws-code" className="label">Invitation code</label>
-                  <input id="ws-code" className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste the code from your team" />
-                </div>
-              )}
+           <form onSubmit={tab === 'create' ? create : tab === 'join' ? join : reconnect} className="mt-5 space-y-4" noValidate>
+             {tab === 'create' ? (
+  <div>
+    <label htmlFor="ws-name" className="label">Workspace name</label>
+    <input id="ws-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Robotics Club" />
+  </div>
+) : tab === 'join' ? (
+  <div>
+    <label htmlFor="ws-code" className="label">Invitation code</label>
+    <input id="ws-code" className="input" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste the code from your team" />
+  </div>
+) : (
+  <div>
+    <label htmlFor="ws-id" className="label">Existing workspace ID</label>
+    <input id="ws-id" className="input" value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder="Paste your workspace ID" />
+  </div>
+)}
               {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800" role="alert">{error}</div>}
               <Button type="submit" loading={loading} className="w-full" size="lg">{tab === 'create' ? 'Create workspace' : 'Join workspace'}</Button>
             </form>
