@@ -1,6 +1,6 @@
-# CampusDrive# CampusDrive – Multi-Tenant Cloud File Vault
+# CampusDrive – Multi-Tenant Cloud File Vault
 
-CampusDrive is a cloud-based file management platform designed for college clubs, departments, and student teams. It allows users to securely organize, upload, share, and manage files through separate workspaces.
+CampusDrive is a cloud-based file management platform designed for college clubs, departments, and student teams. It allows users to organize, upload, share, and manage files through separate workspaces.
 
 The platform supports file versioning, temporary share links, storage quota tracking, and activity logs.
 
@@ -8,7 +8,7 @@ The platform supports file versioning, temporary share links, storage quota trac
 
 - **Frontend:** https://campus-drive-gamma.vercel.app/
 - **Backend:** https://campusdrive-backend-qhbo.onrender.com
-- **GitHub Repository:** https://github.com/ShubhamSaini-0821/CampusDrive
+- **GitHub:** https://github.com/ShubhamSaini-0821/CampusDrive
 
 ## Problem Statement
 
@@ -24,18 +24,18 @@ CampusDrive addresses these challenges through a centralized cloud file vault wi
 
 ## Key Features
 
-- **User Registration:** Users can register and create workspaces.
-- **Workspace Management:** Separate workspaces for different clubs and departments.
-- **Invite Codes:** Members can join workspaces using invitation codes.
-- **Cloud File Storage:** Files are stored in Supabase Storage.
-- **File Type Validation:** Supports PDF, PNG, JPG, and DOCX files.
-- **Storage Quota:** 15 MB storage limit per tenant.
-- **Temporary Sharing:** Shareable download links expire after 10 minutes.
-- **File Versioning:** Uploading a file with the same name creates a new version.
-- **Version Restoration:** Users can restore previous file versions.
-- **Automatic Version Cleanup:** Only the latest three versions are retained.
-- **Activity Logs:** Records file-related actions.
-- **Quota Recovery:** Deleting files frees their storage usage.
+- User registration and workspace creation.
+- Separate workspaces for clubs and departments.
+- Invite-code-based workspace joining.
+- Cloud file storage.
+- PDF, PNG, JPG, and DOCX file support.
+- 15 MB storage quota per tenant.
+- Temporary sharing links with 10-minute expiry.
+- Automatic file version creation.
+- Version restoration.
+- Automatic retention of the latest three versions.
+- Activity logs.
+- Storage quota recovery after deletion.
 
 ## Technology Stack
 
@@ -47,33 +47,56 @@ CampusDrive addresses these challenges through a centralized cloud file vault wi
 | Database | Supabase PostgreSQL |
 | Cloud Storage | Supabase Storage |
 | API Communication | Axios |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Render |
 | Version Control | Git and GitHub |
+
+## Cloud Services Used in Each Layer
+
+CampusDrive follows a cloud-based architecture in which different services handle different application responsibilities.
+
+| Application Layer | Cloud Service | Purpose |
+|---|---|---|
+| Frontend Hosting | **Vercel** | Hosts and serves the React frontend. |
+| Backend Hosting | **Render** | Runs the Node.js and Express API server. |
+| Database | **Supabase PostgreSQL** | Stores users, tenants, memberships, file metadata, versions, and activity logs. |
+| Object Storage | **Supabase Storage** | Stores actual uploaded files and their versions. |
+| Source Code Hosting | **GitHub** | Stores project source code and version history. |
+
+### Why These Cloud Services?
+
+- **Vercel:** Provides frontend deployment and hosting.
+- **Render:** Provides a cloud environment for running backend APIs.
+- **Supabase:** Provides managed PostgreSQL database and cloud object storage.
+- **GitHub:** Provides source-code management and collaboration.
+
+The project uses the available free-tier services for its hackathon deployment. Actual limits depend on provider policies.
 
 ## System Architecture
 
 ```text
-             USER
-               |
-               v
-       React Frontend
-          (Vercel)
-               |
-               | REST API
-               v
+              USER
+                |
+                v
+       React + Vite Frontend
+             Vercel
+                |
+             REST API
+                |
+                v
        Node.js + Express
-           (Render)
-               |
-          +----+----+
-          |         |
-          v         v
-     Supabase    Supabase
-     PostgreSQL  Storage
-          |         |
-          v         v
-     Metadata    Actual Files
-     and Logs     and Versions
+              Render
+                |
+          +-----+-----+
+          |           |
+          v           v
+   Supabase         Supabase
+   PostgreSQL       Storage
+   Database         Object Storage
+          |           |
+          v           v
+   Metadata,       Actual Files
+   Tenants,        and Versions
+   Versions,
+   Activity Logs
 ```
 
 ## API Endpoints
@@ -96,7 +119,7 @@ CampusDrive addresses these challenges through a centralized cloud file vault wi
 
 ## Database Design
 
-The application uses the following PostgreSQL tables:
+The application uses six PostgreSQL tables:
 
 1. **tenants:** Stores workspace information.
 2. **memberships:** Stores user-workspace relationships and roles.
@@ -118,6 +141,7 @@ The application uses the following PostgreSQL tables:
 CampusDrive includes workspace membership checks in its backend APIs and uses temporary signed download links for file sharing.
 
 **Current implementation limitations:**
+
 - The current frontend session restoration uses a user ID rather than verified login authentication.
 - Client-supplied user IDs are not sufficient for production-grade identity verification.
 - Database Row Level Security policies have not yet been implemented.
@@ -131,18 +155,18 @@ These limitations should be addressed before production use.
 
 - Node.js and npm
 - Git
-- A Supabase project
-- A Vercel account
-- A Render account
+- Supabase project
+- Vercel account
+- Render account
 
-### 1. Clone the repository
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/ShubhamSaini-0821/CampusDrive.git
 cd CampusDrive
 ```
 
-### 2. Setup Backend
+### 2. Backend Setup
 
 ```bash
 cd backend
@@ -162,13 +186,7 @@ Start the backend:
 npm start
 ```
 
-For development:
-
-```bash
-npm run dev
-```
-
-### 3. Setup Frontend
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -189,7 +207,7 @@ Start the frontend:
 npm run dev
 ```
 
-### 4. Supabase Setup
+### 4. Supabase Configuration
 
 Create a Supabase project and configure:
 
@@ -197,20 +215,22 @@ Create a Supabase project and configure:
 - A private Storage bucket named `campusdrive-files`.
 - Storage permissions for the backend service.
 
-Keep all secret keys on the backend. Never expose the service-role key in frontend code or GitHub.
+Never expose the service-role key in frontend code or GitHub.
 
 ## Deployment
 
-- Frontend is deployed using Vercel.
-- Backend is deployed using Render.
-- PostgreSQL and file storage are provided by Supabase.
-
-The project uses the available free-tier services for its hackathon deployment. Actual limits and availability depend on each provider's current free-tier policies.
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | Supabase PostgreSQL |
+| File Storage | Supabase Storage |
+| Source Code | GitHub |
 
 ## Future Enhancements
 
 - Secure authentication using verified access tokens.
-- Database Row Level Security (RLS).
+- Database Row Level Security.
 - Workspace member management dashboard.
 - File preview functionality.
 - Advanced search and filtering.
@@ -220,9 +240,9 @@ The project uses the available free-tier services for its hackathon deployment. 
 
 ## Scalability
 
-The architecture separates the frontend, backend, database, and object storage so each layer can be scaled independently.
+The architecture separates frontend, backend, database, and object storage so each layer can be scaled independently.
 
-For a deployment supporting approximately 800 users, further work would be required, including:
+For approximately 800 users, further improvements would be required:
 
 - Backend horizontal scaling.
 - Database connection pooling and query optimization.
@@ -230,7 +250,7 @@ For a deployment supporting approximately 800 users, further work would be requi
 - Background processing for file operations.
 - Monitoring, rate limiting, and load testing.
 
-The current hackathon deployment is a prototype and has not been load-tested for 800 concurrent users.
+The current hackathon deployment has not been load-tested for 800 concurrent users.
 
 ## AI Declaration
 
@@ -242,4 +262,4 @@ The project was integrated, tested, and deployed by the project developer.
 
 This project was developed as a hackathon prototype to demonstrate a multi-tenant cloud-based file management system.
 
-All implementation and testing claims in this document refer to the current project version and its demonstrated functionality.
+All implementation and testing claims refer to the current project version and its demonstrated functionality.
